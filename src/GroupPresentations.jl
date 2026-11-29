@@ -22,10 +22,10 @@ julia> G=F/[a^2,b^2,d*f^-1,e^2,f^2,a*b^-1*c,a*e*c^-1,b*d^-1*c,c*d*e^-1,a*f*c^-2,
 FreeGroup(a,b,c,d,e,f)/[a²,b²,df⁻,e²,f²,ab⁻c,aec⁻,bd⁻c,cde⁻,afc⁻²,c⁴]
 ```
 
-```julia-rep1
+```julia-repl
 julia> simplify(G) # the main function of this package
-Presentation: 2 generators, 4 relators of total length 16
-Presentation: 2 generators, 3 relators of total length 10
+\u200BPresentation: 2 generators, 4 relators of total length 16
+\u200BPresentation: 2 generators, 3 relators of total length 10
 FreeGroup(a,c)/[a²,ac⁻ac⁻,c⁴]
 ```
 Note that when displaying an `AbsWord`, an exponent ⁻¹ is printed ⁻ to save
@@ -64,24 +64,24 @@ julia> relators(P)
  b⁻²ab²ab⁻²ab²ab⁻
 ```
 
-```julia-rep1
+```julia-repl
 julia> showgens(P)
-1. a 10 occurrences involution
-2. b 20 occurrences
+\u200B1. a 10 occurrences involution
+\u200B2. b 20 occurrences
 
 julia> display_balanced(P)
-1: a=a⁻
-2: b⁷=1
-3: ab⁻ab=b⁻a⁻ba⁻
-4: b⁻²ab²ab⁻²ab²ab⁻=1
+\u200B1: a=a⁻
+\u200B2: b⁷=1
+\u200B3: ab⁻ab=b⁻a⁻ba⁻
+\u200B4: b⁻²ab²ab⁻²ab²ab⁻=1
 
 julia> dump(P)
-# F relator
-1:3 a²
-2:1 b⁷
-3:1 ab⁻abab⁻ab
-4:1 b⁻²ab²ab⁻²ab²ab⁻
-gens=a,b involutions:a modified=false numredunds=0
+\u200B# F relator
+\u200B1:3 a²
+\u200B2:1 b⁷
+\u200B3:1 ab⁻abab⁻ab
+\u200B4:1 b⁻²ab²ab⁻²ab²ab⁻
+\u200Bgens=a,b involutions:a modified=false numredunds=0
 ```
 for  more  information  look  at the docstrings of
 [`AbsWord`](@ref),
@@ -2591,8 +2591,8 @@ the   function   `tracing`   below),   whereas   a  call  of  the  function
 these lists and hence terminate the tracing.
 
 Example. (Presentation(PerfectGroup(960,1)) in GAP3).
-```julia-rep1
-P=Presentation("
+```julia-repl
+julia> P=Presentation("
 1: a=a⁻
 2: e=e⁻
 3: f=f⁻
@@ -2626,13 +2626,13 @@ julia> gens(P)
  e
  f
 julia> simplify(P)
-Presentation: 3 generators, 10 relators of total length 81
-Presentation: 3 generators, 10 relators of total length 80
+\u200BPresentation: 3 generators, 10 relators of total length 81
+\u200BPresentation: 3 generators, 10 relators of total length 80
 
 julia> showgens(P)
-1. a 31 occurrences (2 times in relator 1) involution
-2. b 26 occurrences (3 times in relator 3)
-3. d 23 occurrences (2 times in relator 2) involution
+\u200B1. a 31 occurrences (2 times in relator 1) involution
+\u200B2. b 26 occurrences (3 times in relator 3)
+\u200B3. d 23 occurrences (2 times in relator 2) involution
 
 julia> a,b=P.generators[1:2]
 2-element Vector{AbsWord}:
@@ -2640,17 +2640,17 @@ julia> a,b=P.generators[1:2]
  b
 
 julia> GroupPresentations.Substitute( P, a*b, :c )
-#Substitute new generator c defined by ab
-Presentation: 4 generators, 11 relators of total length 83
+\u200B#Substitute new generator c defined by ab
+\u200BPresentation: 4 generators, 11 relators of total length 83
 
 julia> simplify(P)
-Presentation: 3 generators, 10 relators of total length 74
-Presentation: 3 generators, 9 relators of total length 58
+\u200BPresentation: 3 generators, 10 relators of total length 74
+\u200BPresentation: 3 generators, 9 relators of total length 58
 
 julia> showgens(P)
-1. a 17 occurrences (2 times in relator 1) involution
-2. d 19 occurrences (2 times in relator 2) involution
-3. c 22 occurrences (3 times in relator 4)
+\u200B1. a 17 occurrences (2 times in relator 1) involution
+\u200B2. d 19 occurrences (2 times in relator 2) involution
+\u200B3. c 22 occurrences (3 times in relator 4)
 ```
 """
 function Substitute(P::Presentation,word::Union{Vector{Int},AbsWord},s::Symbol=
@@ -2842,21 +2842,19 @@ julia> P.preImagesNewGens
  [1]
  [2]
  [4]
-```
 
-```julia-rep1
 julia> GroupPresentations.images(P)
-current generators in terms of the old ones:
-  a=a
-  b=b
-  d=d
-old generators in terms of the current ones:
-  a=a
-  b=b
-  c=ab⁻¹adaba
-  d=d
-  e=b⁻¹adab
-  f=ada
+\u200Bcurrent generators in terms of the old ones:
+\u200B  a=a
+\u200B  b=b
+\u200B  d=d
+\u200Bold generators in terms of the current ones:
+\u200B  a=a
+\u200B  b=b
+\u200B  c=ab⁻¹adaba
+\u200B  d=d
+\u200B  e=b⁻¹adab
+\u200B  f=ada
 ```
 """
 function images(P::Presentation)
