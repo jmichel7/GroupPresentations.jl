@@ -381,6 +381,8 @@ FpGroup(gens::Vector{AbsWord})=FpGroup(gens,AbsWord[],Dict{Symbol,Any}())
 
 FpGroup(s::Symbol...)=FpGroup(AbsWord.(collect(s)),AbsWord[],Dict{Symbol,Any}())
 
+FpGroup(n::Integer)=FpGroup(Symbol.('a'.+(0:n-1))...) 
+
 function Base.show(io::IO,G::FpGroup)
   print(io,"FreeGroup(",join(gens(G),","),")")
   if length(G.rels)>0 print(io,"/[");join(io,G.rels,",");print(io,"]") end
@@ -775,18 +777,20 @@ julia> display_balanced(p)
 7: a⁻dc⁻acd=ca⁻dc⁻ac
 ```
 """
-function display_balanced(T;dumb=false)
+display_balanced(P;dumb=false)=display_balanced(rio(),P)
+
+function display_balanced(io::IO,P;dumb=false)
   f(i,w)=vcat(w,w)[i:i+div(length(w),2)-1]
-  used=Set{Int}();for x in T.relators, y in x push!(used,abs(y)) end
-  if ngens(T)>length(used)
-    println(plural(ngens(T)-length(used)," free generator"))
+  used=Set{Int}();for x in P.relators, y in x push!(used,abs(y)) end
+  if ngens(P)>length(used)
+    println(io,plural(ngens(P)-length(used)," free generator"))
   end
-  for (i,w) in enumerate(T.relators)
+  for (i,w) in enumerate(P.relators)
     lw=length(w)
-    if isodd(lw) || dumb println(rio(),i, ": ", T(w...), "=1")
+    if isodd(lw) || dumb println(io,i, ": ", P(w...), "=1")
     elseif lw>0
       m=argmax(map(i->count(>(0), f(i,w)), 1:lw))
-      println(rio(),"$i: ",T(f(m,w)...),"=",T(-reverse(f(m+div(lw,2),w))...))
+      println(io,"$i: ",P(f(m,w)...),"=",P(-reverse(f(m+div(lw,2),w))...))
     end
   end
 end
@@ -3002,12 +3006,12 @@ function simplify(P::Presentation,lim=100)
         v[j]+=1
         GoGo(P)
         tt=P.relators
-        if [length(tt),sum(length,tt)]<before return true end
+        if [length(tt),totallength(P)]<before return true end
       end
     else
       for k in 1:lim
         tt=P.relators
-        before=[length(tt),sum(length,tt)]
+        before=[length(tt),totallength(P)]
         rot(tt,rand(eachindex(tt)))
         GoGo(P)
         tt=P.relators
