@@ -227,6 +227,7 @@ ba²b
 struct AbsWord
   d::Vector{Pair{Symbol,Int}}
   function AbsWord(v::Vector{Pair{Symbol,Int}};check=true)
+    if check filter!(x->!iszero(last(x)),v) end
     if check && length(v)>0
       ri=1
       for i in 2:length(v)
@@ -271,6 +272,7 @@ c⁴
 ```
 """
 function AbsWord(s::AbstractString)
+  if s=="." || s==".=1" return one(AbsWord) end
   ss=split(s,"=")
   if ss[end]=="1" pop!(ss) end
   if length(ss)==2 return AbsWord(ss[1])*inv(AbsWord(ss[2])) end
@@ -409,7 +411,10 @@ end
 
 function Base.length(F::FpGroup)
   get!(F,:length)do
-    if isempty(F.rels) error("infinite") end
+    if isempty(F.rels)
+      isempty(gens(F)) && return 1
+      error("infinite")
+    end
     m=Base.get_extension(GroupPresentations,:Gap4GP)
     if isnothing(m)
       error("'length' needs GAP; do 'using GAP' to make extension available")
@@ -419,7 +424,7 @@ function Base.length(F::FpGroup)
 end
 
 function Groups.elements(F::FpGroup)
-  get!(g,:elements)do
+  get!(F,:elements)do
     m=Base.get_extension(GroupPresentations,:Gap4GP)
     if isnothing(m)
       error("'elements' needs GAP; do 'using GAP' to make extension available")
@@ -657,7 +662,7 @@ include("toddcoxeter.jl")
 Computes  a `PermGroup` for `F` or `P`. The algorithm may need to enumerate
 a number of cosets equal to several times the size of the result group.
 """
-PermGroups.PermGroup(p::Presentation;opt...)=toddcoxeter(p.relators;opt...)
+PermGroups.PermGroup(p::Presentation;opt...)=toddcoxeter(p.relators,ngens(p);opt...)
 PermGroups.PermGroup(F::FpGroup;opt...)=PermGroup(Presentation(F);opt...)
 
 """
@@ -1938,6 +1943,18 @@ function hashword(w,i,l,T)
   res
 end
 
+# Hashes of all forward subwords of w
+# l=length to look for T= presentation
+function hashpositions(w,l,T)
+  res=NamedTuple{(:hash, :pos), Tuple{UInt, Int}}[]
+  sizehint!(res,length(w))
+  for u in eachindex(w)
+    push!(res,(hash=hashword(w,u,l,T),pos=u))
+  end
+  sort!(res,by=x->x.hash)
+  res
+end
+
 # finds intersection of 2 sorted lists; returns list of pairs (i1,i2)
 # such that by(a[i1])==by(b[i2])
 function commonsorted(a,b;by=x->x)
@@ -1975,6 +1992,24 @@ function maxmatch(w1,i1,w2,i2,T)
   end
   end
   (i1,i2,l)
+end
+
+# Select the best common match without creating a closure which captures the
+# mutable state of SearchC. The ordering is the same as the previous argmax:
+# maximize match length, then minimize pos2; later candidates do not replace
+# equal best candidates.
+function bestmatch(hh,hk,pp,rels,rel,T)
+  p1,p2=first(pp)
+  w=hh[p1].relno
+  best=(match=maxmatch(rels[w],hh[p1].pos,rel,hk[p2].pos,T),relno=w)
+  for (p1,p2) in Iterators.drop(pp,1)
+    w=hh[p1].relno
+    match=maxmatch(rels[w],hh[p1].pos,rel,hk[p2].pos,T)
+    if (match[3],-match[2])>(best.match[3],-best.match[2])
+      best=(match,relno=w)
+    end
+  end
+  best
 end
 
 # cyclic subword of relator w starting at i and of length l; takes i mod
@@ -2019,16 +2054,12 @@ function SearchC(T::Presentation,i,j,equal=false)
     if length(rel)<lmin continue end # sort should be called before SearchC
     if length(rel)!=2 || rel[1]!=rel[2] rel=reduceword(rel,T) end
     while true
-      hk=map(u->(hash=hashword(rel,u,l,T),pos=u),eachindex(rel))
-      sort!(hk,by=x->x.hash)
+      hk=hashpositions(rel,l,T)
       pp=commonsorted(hh,hk;by=x->x.hash)
       if isempty(pp) break end
-      hk=map(pp)do (p1,p2)
-        (pos1,pos2,w)=(hh[p1].pos,hk[p2].pos,hh[p1].relno)
-        (match=maxmatch(rels[w],pos1,rel,pos2,T),relno1=w,relno2=k)
-      end
-#     @show hk
-      (pos1,pos2,l1),w,k=hk[argmax(map(x->(x[1][3],-x[1][2]),hk))]
+      best=bestmatch(hh,hk,pp,rels,rel,T)
+      pos1,pos2,l1=best.match
+      w=best.relno
 #     if l1<l println("!!!!hash",hk) end
       if l1<l error("!")
       else

@@ -93,8 +93,12 @@ function toddcoxeter(rels::Vector{Vector{Int}},
          maxcosets::Int=1000, maxpasses::Int=1000)
   t = TC(ngens, [reduceword(r) for r in rels], [zeros(Int, 2ngens)], [1], [1],
          maxcosets)
-  # an empty relator is the identity: nothing to enumerate
-  all(isempty, t.rels) && return (1, [Perm(collect(1:1)) for _ in 1:ngens])
+  if all(isempty,t.rels)
+    ngens==0 || error("infinite")
+    g=Group(Perm{Perms.Idef}[])
+    g.length=1
+    return g
+  end
   pass = 0
   while true
     pass += 1
